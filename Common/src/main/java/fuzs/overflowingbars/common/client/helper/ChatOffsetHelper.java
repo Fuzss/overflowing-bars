@@ -21,7 +21,8 @@ public class ChatOffsetHelper {
         }
 
         if (toughnessRow(player)) {
-            if (OverflowingBars.CONFIG.get(ClientConfig.class).toughness.leftSide || offset == 0) {
+            if (OverflowingBars.CONFIG.get(ClientConfig.class).toughness.hudSide == ClientConfig.HudSide.LEFT
+                    || offset == 0) {
                 offset++;
             }
         }

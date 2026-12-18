@@ -36,12 +36,12 @@ public class GuiLayerHandler {
         }
     }
 
-    public static void onRenderToughnessLevel(GuiGraphicsExtractor guiGraphics, Identifier heightProviderLocation, boolean leftSide) {
+    public static void onRenderToughnessLevel(GuiGraphicsExtractor guiGraphics, Identifier heightProviderLocation, ClientConfig.HudSide hudSide) {
         ClientConfig.ToughnessRowConfig config = OverflowingBars.CONFIG.get(ClientConfig.class).toughness;
         Player player = getCameraPlayer();
-        if (config.leftSide == leftSide && config.armorToughnessBar && player != null) {
+        if (config.hudSide == hudSide && config.armorToughnessBar && player != null) {
             int guiHeight;
-            if (leftSide) {
+            if (hudSide == ClientConfig.HudSide.LEFT) {
                 guiHeight = ScreenHelper.getLeftStatusBarHeight(heightProviderLocation);
             } else {
                 guiHeight = ScreenHelper.getRightStatusBarHeight(heightProviderLocation);
@@ -52,7 +52,7 @@ public class GuiLayerHandler {
                     player,
                     guiHeight,
                     config.allowCount,
-                    leftSide,
+                    hudSide == ClientConfig.HudSide.LEFT,
                     !config.allowToughnessLayers);
         }
     }

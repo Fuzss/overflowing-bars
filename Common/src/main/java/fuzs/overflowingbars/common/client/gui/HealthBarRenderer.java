@@ -30,7 +30,7 @@ public class HealthBarRenderer {
         this.tickCount++;
     }
 
-    public void renderPlayerHealth(GuiGraphicsExtractor guiGraphics, int posX, int posY, Player player) {
+    public void renderPlayerHealth(GuiGraphicsExtractor graphics, int posX, int posY, Player player) {
         Profiler.get().push(OverflowingBars.id("health").toString());
         int currentHealth = Mth.ceil(player.getHealth());
         boolean blink = this.healthBlinkTime > (long) this.tickCount
@@ -59,7 +59,7 @@ public class HealthBarRenderer {
         if (player.hasEffect(MobEffects.REGENERATION)) {
             heartOffsetByRegen = this.tickCount % Mth.ceil(Math.min(20.0F, maxHealth) + 5.0F);
         }
-        this.renderHearts(guiGraphics,
+        this.renderHearts(graphics,
                 player,
                 posX,
                 posY,
@@ -72,7 +72,7 @@ public class HealthBarRenderer {
         Profiler.get().pop();
     }
 
-    private void renderHearts(GuiGraphicsExtractor guiGraphics, Player player, int posX, int posY, int heartOffsetByRegen, float maxHealth, int currentHealth, int displayHealth, int currentAbsorptionHealth, boolean blink) {
+    private void renderHearts(GuiGraphicsExtractor graphics, Player player, int posX, int posY, int heartOffsetByRegen, float maxHealth, int currentHealth, int displayHealth, int currentAbsorptionHealth, boolean blink) {
         boolean hardcore = player.level().getLevelData().isHardcore();
         int normalHearts = Math.min(10, Mth.ceil((double) maxHealth / 2.0));
         int maxAbsorptionHearts = 20 - normalHearts;
@@ -92,7 +92,7 @@ public class HealthBarRenderer {
             }
 
             // renders the black heart outline and background (only visible for half hearts)
-            this.blitHeart(Hud.HeartType.CONTAINER, guiGraphics, currentPosX, currentPosY, blink, false, hardcore);
+            this.blitHeart(Hud.HeartType.CONTAINER, graphics, currentPosX, currentPosY, blink, false, hardcore);
             // then the first call to renderHeart renders the heart from the layer below in case the current layer heart is just half a heart
             // the second call renders the actual heart from the current layer
             if (currentHeart >= normalHearts) {
@@ -104,11 +104,11 @@ public class HealthBarRenderer {
                             && currentAbsorption + 1 <= (currentAbsorptionHealth - 1) % maxAbsorptionHealth + 1;
                     if (halfHeart && layer) {
                         Hud.HeartType heartType = forPlayer(player, true, false);
-                        this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, false, false, hardcore);
+                        this.blitHeart(heartType, graphics, currentPosX, currentPosY, false, false, hardcore);
                     }
 
                     Hud.HeartType heartType = forPlayer(player, true, layer);
-                    this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, false, halfHeart, hardcore);
+                    this.blitHeart(heartType, graphics, currentPosX, currentPosY, false, halfHeart, hardcore);
                 }
             }
 
@@ -117,14 +117,14 @@ public class HealthBarRenderer {
                 boolean layer = displayHealth > 20 && currentHeart * 2 + 1 <= (displayHealth - 1) % 20 + 1;
                 if (halfHeart && layer) {
                     Hud.HeartType heartType = forPlayer(player, false, false);
-                    this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, true, false, hardcore);
+                    this.blitHeart(heartType, graphics, currentPosX, currentPosY, true, false, hardcore);
                 }
 
                 Hud.HeartType heartType = forPlayer(player,
                         false,
                         layer || OverflowingBars.CONFIG.get(ClientConfig.class).health.colorizeFirstRow
                                 && currentHeart * 2 + 1 <= (displayHealth - 1) % 20 + 1);
-                this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, true, halfHeart, hardcore);
+                this.blitHeart(heartType, graphics, currentPosX, currentPosY, true, halfHeart, hardcore);
             }
 
             if (currentHeart * 2 < Math.min(20, currentHealth)) {
@@ -132,21 +132,21 @@ public class HealthBarRenderer {
                 boolean layer = currentHealth > 20 && currentHeart * 2 + 1 <= (currentHealth - 1) % 20 + 1;
                 if (halfHeart && layer) {
                     Hud.HeartType heartType = forPlayer(player, false, false);
-                    this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, false, false, hardcore);
+                    this.blitHeart(heartType, graphics, currentPosX, currentPosY, false, false, hardcore);
                 }
 
                 Hud.HeartType heartType = forPlayer(player,
                         false,
                         layer || OverflowingBars.CONFIG.get(ClientConfig.class).health.colorizeFirstRow
                                 && currentHeart * 2 + 1 <= (currentHealth - 1) % 20 + 1);
-                this.blitHeart(heartType, guiGraphics, currentPosX, currentPosY, false, halfHeart, hardcore);
+                this.blitHeart(heartType, graphics, currentPosX, currentPosY, false, halfHeart, hardcore);
             }
         }
     }
 
-    private void blitHeart(Hud.HeartType heartType, GuiGraphicsExtractor guiGraphics, int posX, int posY, boolean blinking, boolean halfHeart, boolean hardcore) {
+    private void blitHeart(Hud.HeartType heartType, GuiGraphicsExtractor graphics, int posX, int posY, boolean blinking, boolean halfHeart, boolean hardcore) {
         Identifier identifier = heartType.getSprite(hardcore, halfHeart, blinking);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, identifier, posX, posY, 9, 9);
+        graphics.blitSprite(GuiPipeline.TEXTURED, identifier, posX, posY, 9, 9);
     }
 
     /**

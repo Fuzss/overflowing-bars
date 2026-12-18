@@ -48,16 +48,16 @@ public class ArmorBarRenderer {
             OverflowingBars.id("hud/toughness/full"),
             OverflowingBars.id("hud/toughness/mixed"));
 
-    public static void renderArmorBar(GuiGraphicsExtractor guiGraphics, int posX, int posY, Player player) {
+    public static void renderArmorBar(GuiGraphicsExtractor graphics, int posX, int posY, Player player) {
         Profiler.get().push(OverflowingBars.id("armor").toString());
         ClientConfig.AbstractArmorRowConfig config = OverflowingBars.CONFIG.get(ClientConfig.class).armor;
         int armorPoints = player.getArmorValue();
         ArmorType armorType = config.inverseColoring ? ARMOR_INVERSE : ARMOR;
-        renderArmorBar(guiGraphics, posX, posY, armorType, armorPoints, true, false, config);
+        renderArmorBar(graphics, posX, posY, armorType, armorPoints, true, false, config);
         Profiler.get().pop();
     }
 
-    public static void renderToughnessBar(GuiGraphicsExtractor guiGraphics, int posX, int posY, Player player, boolean leftSide, boolean matchVanilla) {
+    public static void renderToughnessBar(GuiGraphicsExtractor graphics, int posX, int posY, Player player, boolean leftSide, boolean matchVanilla) {
         Profiler.get().push(OverflowingBars.id("toughness").toString());
         ClientConfig.ToughnessRowConfig config = OverflowingBars.CONFIG.get(ClientConfig.class).toughness;
         int armorPoints = Mth.floor(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
@@ -68,7 +68,7 @@ public class ArmorBarRenderer {
             armorType = leftSide ? TOUGHNESS : TOUGHNESS_MIRRORED;
         }
 
-        renderArmorBar(guiGraphics,
+        renderArmorBar(graphics,
                 posX,
                 posY,
                 armorType, armorPoints,
@@ -78,7 +78,7 @@ public class ArmorBarRenderer {
         Profiler.get().pop();
     }
 
-    private static void renderArmorBar(GuiGraphicsExtractor guiGraphics, int posX, int posY, ArmorType armorType, int value, boolean leftSide, boolean matchVanilla, ClientConfig.AbstractArmorRowConfig config) {
+    private static void renderArmorBar(GuiGraphicsExtractor graphics, int posX, int posY, ArmorType armorType, int value, boolean leftSide, boolean matchVanilla, ClientConfig.AbstractArmorRowConfig config) {
         if (value <= 0) {
             return;
         }
@@ -94,19 +94,19 @@ public class ArmorBarRenderer {
         for (int currentArmorPoint = 0; currentArmorPoint < 10; ++currentArmorPoint) {
             int startX = posX + (leftSide ? currentArmorPoint * 8 : -currentArmorPoint * 8 - 9);
             if (currentArmorPoint * 2 + 1 < lastRowArmorPoints) {
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerFull(), startX, posY, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerFull(), startX, posY, 9, 9);
             } else if (currentArmorPoint * 2 + 1 == lastRowArmorPoints) {
                 if (value > 20) {
-                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.mixed(), startX, posY, 9, 9);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, armorType.mixed(), startX, posY, 9, 9);
                 } else {
-                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerHalf(), startX, posY, 9, 9);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerHalf(), startX, posY, 9, 9);
                 }
             } else if (currentArmorPoint * 2 + 1 < value) {
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.full(), startX, posY, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, armorType.full(), startX, posY, 9, 9);
             } else if (currentArmorPoint * 2 + 1 == value) {
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.half(), startX, posY, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, armorType.half(), startX, posY, 9, 9);
             } else if (!skipEmpty && currentArmorPoint * 2 + 1 > value) {
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.empty(), startX, posY, 9, 9);
+                graphics.blitSprite(GuiPipeline.TEXTURED, armorType.empty(), startX, posY, 9, 9);
             }
         }
     }

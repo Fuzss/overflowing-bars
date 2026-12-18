@@ -56,24 +56,30 @@ public class ClientConfig implements ConfigCore {
         @Config(description = ALLOW_LAYERS_DESCRIPTION)
         public boolean allowToughnessLayers = true;
         @Config(description = {
-                "Render a separate armor bar for the armor toughness attribute (from diamond and netherite armor).",
-                "Having only this option active will make the toughness bar behave just like vanilla's armor bar without any colorful stacking or so."
+                "Render a separate armor bar for the armor toughness attribute (only provided by some armor types).",
+                "Having only this option active will make the toughness bar behave just like vanilla's armor bar without any colorful stacking."
         })
         public boolean armorToughnessBar = true;
-        @Config(description = "Render the toughness bar on the left side above the hotbar (where health and armor is rendered).")
-        public boolean leftSide = false;
+        @Config(description = "Choose the side of the HUD on which to display the toughness bar above the hotbar.")
+        public HudSide hudSide = HudSide.RIGHT;
     }
 
     public static class RowCountConfig implements ConfigCore {
         @Config(description = "Color of row count, use any chat formatting color value.")
         public DyeColor rowCountColor = DyeColor.WHITE;
-        @Config(description = "Force drawing row count using the font renderer, will make numbers display larger.")
-        public boolean forceFontRenderer = false;
+        @Config(description = "Draw row counts composed of individual sprites or using the font renderer.")
+        public NumberRenderer numberRenderer = NumberRenderer.SPRITES;
         @Config(description = "Only include completely filled rows for the row count.")
         public boolean countFullRowsOnly = false;
-        @Config(description = "Show row count also when only one row is present.")
-        public boolean alwaysRenderRowCount = false;
-        @Config(description = "Render an 'x' together with the row count number.")
-        public boolean rowCountX = true;
+    }
+
+    public enum HudSide {
+        LEFT,
+        RIGHT
+    }
+
+    public enum NumberRenderer {
+        SPRITES,
+        FONT
     }
 }

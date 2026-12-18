@@ -12,46 +12,45 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
-
-import java.util.stream.IntStream;
+import net.minecraft.world.item.DyeColor;
 
 public class RowCountRenderer {
     private static final Identifier TINY_NUMBERS_LOCATION = OverflowingBars.id("textures/font/tiny_numbers.png");
 
-    public static void drawBarRowCount(GuiGraphicsExtractor guiGraphics, int posX, int posY, int barValue, boolean left) {
-        drawBarRowCount(guiGraphics, posX, posY, barValue, left, 20);
+    public static void drawBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left) {
+        drawBarRowCount(graphics, posX, posY, barValue, left, 20);
     }
 
-    public static void drawBarRowCount(GuiGraphicsExtractor guiGraphics, int posX, int posY, int barValue, boolean left, int maxRowCount) {
+    public static void drawBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left, int maxRowCount) {
         if (barValue <= 0 || maxRowCount <= 0) {
             return;
         }
 
         float rowCount = barValue / (float) maxRowCount;
-        ClientConfig config = OverflowingBars.CONFIG.get(ClientConfig.class);
-        if (!config.rowCount.alwaysRenderRowCount && rowCount <= 1.0F) return;
         int numberValue;
-        if (config.rowCount.countFullRowsOnly) {
+        if (OverflowingBars.CONFIG.get(ClientConfig.class).rowCount.countFullRowsOnly) {
             numberValue = Mth.floor(rowCount);
         } else {
             numberValue = Mth.ceil(rowCount);
         }
 
-        int textColor = ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(config.rowCount.rowCountColor));
-        if (config.rowCount.forceFontRenderer) {
-            Font font = Minecraft.getInstance().font;
-            String text = String.valueOf(numberValue);
-            if (config.rowCount.rowCountX) {
-                text += "x";
-            }
+        if (numberValue <= 0) {
+            return;
+        }
 
+        DyeColor rowCountColor = OverflowingBars.CONFIG.get(ClientConfig.class).rowCount.rowCountColor;
+        int textColor = ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(rowCountColor));
+        if (OverflowingBars.CONFIG.get(ClientConfig.class).rowCount.numberRenderer
+                == ClientConfig.NumberRenderer.FONT) {
+            Font font = Minecraft.getInstance().font;
+            String text = numberValue + "x";
             if (left) {
                 posX -= font.width(text);
             } else {
                 posX += 5;
             }
 
-            GuiGraphicsHelper.prepare8xTextOutline(guiGraphics,
+            GuiGraphicsHelper.prepare8xTextOutline(graphics,
                     font,
                     Component.literal(text),
                     posX,
@@ -59,26 +58,37 @@ public class RowCountRenderer {
                     textColor,
                     ARGB.opaque(0));
         } else {
-            // this is in reverse order
-            int[] numberDigitis = IntStream.iterate(numberValue, i -> i > 0, i -> i / 10).map(i -> i % 10).toArray();
+            int[] numberDigits = getNumberDigits(numberValue);
             if (left) {
-                posX -= config.rowCount.rowCountX ? 7 : 3;
+                posX -= 7;
             } else {
-                posX += 4 * numberDigitis.length;
+                posX += 4 * numberDigits.length;
             }
-            for (int i = 0; i < numberDigitis.length; i++) {
-                drawBorderedSprite(guiGraphics, 3, 5, posX - 4 * i, posY + 2, 5 * numberDigitis[i], 0, textColor);
+
+            for (int i = 0; i < numberDigits.length; i++) {
+                drawBorderedSprite(graphics, 3, 5, posX - 4 * i, posY + 2, 5 * numberDigits[i], 0, textColor);
             }
-            if (config.rowCount.rowCountX) {
-                drawBorderedSprite(guiGraphics, 3, 5, posX + 4, posY + 2, 0, 7, textColor);
-            }
+
+            drawBorderedSprite(graphics, 3, 5, posX + 4, posY + 2, 0, 7, textColor);
         }
     }
 
-    private static void drawBorderedSprite(GuiGraphicsExtractor guiGraphics, int width, int height, int posX, int posY, int textureX, int textureY, int textColor) {
+    private static int[] getNumberDigits(int numberValue) {
+        // The result is in reverse order.
+        int digitCount = numberValue == 0 ? 1 : (int) Math.log10(numberValue) + 1;
+        int[] numberDigits = new int[digitCount];
+        for (int i = 0; i < digitCount; i++) {
+            numberDigits[i] = numberValue % 10;
+            numberValue /= 10;
+        }
+
+        return numberDigits;
+    }
+
+    private static void drawBorderedSprite(GuiGraphicsExtractor graphics, int width, int height, int posX, int posY, int textureX, int textureY, int textColor) {
         // drop shadow on all sides
         int backgroundColor = ARGB.opaque(0);
-        guiGraphics.blit(GuiPipeline.TEXTURED,
+        graphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX - 1,
                 posY,
@@ -89,7 +99,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(GuiPipeline.TEXTURED,
+        graphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX + 1,
                 posY,
@@ -100,7 +110,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(GuiPipeline.TEXTURED,
+        graphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY - 1,
@@ -111,7 +121,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(GuiPipeline.TEXTURED,
+        graphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY + 1,
@@ -123,7 +133,7 @@ public class RowCountRenderer {
                 256,
                 backgroundColor);
         // actual number
-        guiGraphics.blit(GuiPipeline.TEXTURED,
+        graphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY,

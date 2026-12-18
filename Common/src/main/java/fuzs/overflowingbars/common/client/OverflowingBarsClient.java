@@ -51,60 +51,69 @@ public class OverflowingBarsClient implements ClientModConstructor {
         }
         context.registerHudLayer(HudLayersContext.ARMOR_LEVEL,
                 GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID,
-                (GuiGraphicsExtractor guiGraphics) -> {
-                    GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
+                (GuiGraphicsExtractor graphics) -> {
+                    GuiLayerHandler.onRenderToughnessLevel(graphics,
                             GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID,
-                            true);
+                            ClientConfig.HudSide.LEFT);
                 });
         context.registerHudLayer(HudLayersContext.FOOD_LEVEL,
                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID,
-                (GuiGraphicsExtractor guiGraphics) -> {
+                (GuiGraphicsExtractor graphics) -> {
                     Hud hud = Minecraft.getInstance().gui.hud;
                     int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
                     if (vehicleMaxHearts == 0) {
-                        GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
+                        GuiLayerHandler.onRenderToughnessLevel(graphics,
                                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID,
-                                false);
+                                ClientConfig.HudSide.RIGHT);
                     }
                 });
         context.registerHudLayer(HudLayersContext.VEHICLE_HEALTH,
                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID,
-                (GuiGraphicsExtractor guiGraphics) -> {
+                (GuiGraphicsExtractor graphics) -> {
                     Hud hud = Minecraft.getInstance().gui.hud;
                     int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
                     if (vehicleMaxHearts != 0) {
-                        GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
+                        GuiLayerHandler.onRenderToughnessLevel(graphics,
                                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID,
-                                false);
+                                ClientConfig.HudSide.RIGHT);
                     }
                 });
         context.addLeftHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID, (Player player) -> {
-            if (ChatOffsetHelper.toughnessRow(player)
-                    && OverflowingBars.CONFIG.get(ClientConfig.class).toughness.leftSide) {
-                return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
-            } else {
+            if (!ChatOffsetHelper.toughnessRow(player)) {
                 return 0;
             }
+
+            if (OverflowingBars.CONFIG.get(ClientConfig.class).toughness.hudSide != ClientConfig.HudSide.LEFT) {
+                return 0;
+            }
+
+            return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
         });
         context.addRightHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID, (Player player) -> {
             Hud hud = Minecraft.getInstance().gui.hud;
             int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
-            if (vehicleMaxHearts == 0 && ChatOffsetHelper.toughnessRow(player) && !OverflowingBars.CONFIG.get(
-                    ClientConfig.class).toughness.leftSide) {
-                return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
-            } else {
+            if (vehicleMaxHearts != 0 || !ChatOffsetHelper.toughnessRow(player)) {
                 return 0;
             }
+
+            if (OverflowingBars.CONFIG.get(ClientConfig.class).toughness.hudSide != ClientConfig.HudSide.RIGHT) {
+                return 0;
+            }
+
+            return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
         });
         context.addRightHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID, (Player player) -> {
             Hud hud = Minecraft.getInstance().gui.hud;
             int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
-            if (vehicleMaxHearts != 0 && ChatOffsetHelper.toughnessRow(player) && !OverflowingBars.CONFIG.get(
-                    ClientConfig.class).toughness.leftSide) {
-                return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
-            } else {
+            if (vehicleMaxHearts == 0 || !ChatOffsetHelper.toughnessRow(player)) {
                 return 0;
             }
+
+            if (OverflowingBars.CONFIG.get(ClientConfig.class).toughness.hudSide != ClientConfig.HudSide.RIGHT) {
+                return 0;
+            }
+
+            return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
         });
     }
 }
