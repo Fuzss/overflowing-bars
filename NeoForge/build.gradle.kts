@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     modApi(sharedLibs.puzzleslib.neoforge)
-    modLocalRuntime(sharedLibs.appleskin.neoforge)
+//    modLocalRuntime(sharedLibs.appleskin.neoforge)
 }
 
 multiloader {
