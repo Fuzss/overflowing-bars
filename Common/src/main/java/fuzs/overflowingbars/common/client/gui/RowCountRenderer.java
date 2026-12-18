@@ -104,7 +104,7 @@ public class RowCountRenderer {
     }
 
     private static void blitBorderedSprite(GuiGraphicsExtractor graphics, int posX, int posY, Identifier sprite, int textColor) {
-        // drop shadow on all sides
+        // Blit drop shadow on all sides.
         int backgroundColor = ARGB.opaque(0);
         graphics.blitSprite(GuiPipeline.TEXTURED,
                 sprite,
@@ -134,7 +134,7 @@ public class RowCountRenderer {
                 TINY_NUMBER_WIDTH,
                 TINY_NUMBER_HEIGHT,
                 backgroundColor);
-        // actual number
+        // Blit the actual number.
         graphics.blitSprite(GuiPipeline.TEXTURED, sprite, posX, posY, TINY_NUMBER_WIDTH, TINY_NUMBER_HEIGHT, textColor);
     }
 }
