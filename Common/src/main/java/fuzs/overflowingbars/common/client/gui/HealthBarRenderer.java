@@ -5,8 +5,8 @@ import fuzs.overflowingbars.common.client.init.ModEnumConstants;
 import fuzs.overflowingbars.common.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -146,7 +146,7 @@ public class HealthBarRenderer {
 
     private void blitHeart(Hud.HeartType heartType, GuiGraphicsExtractor guiGraphics, int posX, int posY, boolean blinking, boolean halfHeart, boolean hardcore) {
         Identifier identifier = heartType.getSprite(hardcore, halfHeart, blinking);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, posX, posY, 9, 9);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, identifier, posX, posY, 9, 9);
     }
 
     /**

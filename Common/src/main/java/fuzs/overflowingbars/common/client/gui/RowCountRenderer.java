@@ -6,10 +6,11 @@ import fuzs.puzzleslib.common.api.client.gui.v2.GuiGraphicsHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 
 import java.util.stream.IntStream;
@@ -36,7 +37,7 @@ public class RowCountRenderer {
             numberValue = Mth.ceil(rowCount);
         }
 
-        int textColor = ARGB.opaque(config.rowCount.rowCountColor.getTextureDiffuseColor());
+        int textColor = ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(config.rowCount.rowCountColor));
         if (config.rowCount.forceFontRenderer) {
             Font font = Minecraft.getInstance().font;
             String text = String.valueOf(numberValue);
@@ -77,7 +78,7 @@ public class RowCountRenderer {
     private static void drawBorderedSprite(GuiGraphicsExtractor guiGraphics, int width, int height, int posX, int posY, int textureX, int textureY, int textColor) {
         // drop shadow on all sides
         int backgroundColor = ARGB.opaque(0);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX - 1,
                 posY,
@@ -88,7 +89,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX + 1,
                 posY,
@@ -99,7 +100,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY - 1,
@@ -110,7 +111,7 @@ public class RowCountRenderer {
                 256,
                 256,
                 backgroundColor);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY + 1,
@@ -122,7 +123,7 @@ public class RowCountRenderer {
                 256,
                 backgroundColor);
         // actual number
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TINY_NUMBERS_LOCATION,
                 posX,
                 posY,

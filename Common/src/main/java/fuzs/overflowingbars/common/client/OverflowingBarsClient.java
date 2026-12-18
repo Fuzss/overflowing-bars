@@ -7,9 +7,8 @@ import fuzs.overflowingbars.common.client.helper.ChatOffsetHelper;
 import fuzs.overflowingbars.common.client.init.ModEnumConstants;
 import fuzs.overflowingbars.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
-import fuzs.puzzleslib.common.api.client.core.v1.context.GuiLayersContext;
+import fuzs.puzzleslib.common.api.client.core.v2.context.HudLayersContext;
 import fuzs.puzzleslib.common.api.client.event.v1.ClientTickEvents;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -28,21 +27,21 @@ public class OverflowingBarsClient implements ClientModConstructor {
     }
 
     @Override
-    public void onRegisterGuiLayers(GuiLayersContext context) {
+    public void onRegisterHudLayers(HudLayersContext context) {
         if (OverflowingBars.CONFIG.get(ClientConfig.class).health.allowHealthLayers) {
-            context.replaceGuiLayer(GuiLayersContext.PLAYER_HEALTH, (GuiLayersContext.Layer layer) -> {
+            context.replaceHudLayer(HudLayersContext.PLAYER_HEALTH, (HudLayersContext.Layer layer) -> {
                 return GuiLayerHandler::onRenderPlayerHealth;
             });
-            context.addLeftStatusBarHeightProvider(GuiLayersContext.PLAYER_HEALTH, (Player player) -> {
+            context.addLeftHeightProvider(HudLayersContext.PLAYER_HEALTH, (Player player) -> {
                 return (ChatOffsetHelper.twoHealthRows(player) ? 20 : 10)
                         + OverflowingBars.CONFIG.get(ClientConfig.class).health.manualRowShift();
             });
         }
         if (OverflowingBars.CONFIG.get(ClientConfig.class).armor.allowArmorLayers) {
-            context.replaceGuiLayer(GuiLayersContext.ARMOR_LEVEL, (GuiLayersContext.Layer layer) -> {
+            context.replaceHudLayer(HudLayersContext.ARMOR_LEVEL, (HudLayersContext.Layer layer) -> {
                 return GuiLayerHandler::onRenderArmorLevel;
             });
-            context.addLeftStatusBarHeightProvider(GuiLayersContext.ARMOR_LEVEL, (Player player) -> {
+            context.addLeftHeightProvider(HudLayersContext.ARMOR_LEVEL, (Player player) -> {
                 if (ChatOffsetHelper.armorRow(player)) {
                     return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).armor.manualRowShift();
                 } else {
@@ -50,39 +49,36 @@ public class OverflowingBarsClient implements ClientModConstructor {
                 }
             });
         }
-        context.registerGuiLayer(GuiLayersContext.ARMOR_LEVEL,
+        context.registerHudLayer(HudLayersContext.ARMOR_LEVEL,
                 GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID,
-                (GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) -> {
+                (GuiGraphicsExtractor guiGraphics) -> {
                     GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
-                            deltaTracker,
                             GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID,
                             true);
                 });
-        context.registerGuiLayer(GuiLayersContext.FOOD_LEVEL,
+        context.registerHudLayer(HudLayersContext.FOOD_LEVEL,
                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID,
-                (GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) -> {
+                (GuiGraphicsExtractor guiGraphics) -> {
                     Hud hud = Minecraft.getInstance().gui.hud;
                     int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
                     if (vehicleMaxHearts == 0) {
                         GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
-                                deltaTracker,
                                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID,
                                 false);
                     }
                 });
-        context.registerGuiLayer(GuiLayersContext.VEHICLE_HEALTH,
+        context.registerHudLayer(HudLayersContext.VEHICLE_HEALTH,
                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID,
-                (GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) -> {
+                (GuiGraphicsExtractor guiGraphics) -> {
                     Hud hud = Minecraft.getInstance().gui.hud;
                     int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
                     if (vehicleMaxHearts != 0) {
                         GuiLayerHandler.onRenderToughnessLevel(guiGraphics,
-                                deltaTracker,
                                 GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID,
                                 false);
                     }
                 });
-        context.addLeftStatusBarHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID, (Player player) -> {
+        context.addLeftHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_LEFT_ID, (Player player) -> {
             if (ChatOffsetHelper.toughnessRow(player)
                     && OverflowingBars.CONFIG.get(ClientConfig.class).toughness.leftSide) {
                 return 10 + OverflowingBars.CONFIG.get(ClientConfig.class).toughness.manualRowShift();
@@ -90,7 +86,7 @@ public class OverflowingBarsClient implements ClientModConstructor {
                 return 0;
             }
         });
-        context.addRightStatusBarHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID, (Player player) -> {
+        context.addRightHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_ID, (Player player) -> {
             Hud hud = Minecraft.getInstance().gui.hud;
             int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
             if (vehicleMaxHearts == 0 && ChatOffsetHelper.toughnessRow(player) && !OverflowingBars.CONFIG.get(
@@ -100,7 +96,7 @@ public class OverflowingBarsClient implements ClientModConstructor {
                 return 0;
             }
         });
-        context.addRightStatusBarHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID, (Player player) -> {
+        context.addRightHeightProvider(GuiLayerHandler.TOUGHNESS_LEVEL_RIGHT_MOUNTED_ID, (Player player) -> {
             Hud hud = Minecraft.getInstance().gui.hud;
             int vehicleMaxHearts = hud.getVehicleMaxHearts(hud.getPlayerVehicleWithHealth());
             if (vehicleMaxHearts != 0 && ChatOffsetHelper.toughnessRow(player) && !OverflowingBars.CONFIG.get(

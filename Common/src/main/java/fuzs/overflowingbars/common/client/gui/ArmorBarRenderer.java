@@ -3,7 +3,7 @@ package fuzs.overflowingbars.common.client.gui;
 import fuzs.overflowingbars.common.OverflowingBars;
 import fuzs.overflowingbars.common.config.ClientConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
@@ -94,19 +94,19 @@ public class ArmorBarRenderer {
         for (int currentArmorPoint = 0; currentArmorPoint < 10; ++currentArmorPoint) {
             int startX = posX + (leftSide ? currentArmorPoint * 8 : -currentArmorPoint * 8 - 9);
             if (currentArmorPoint * 2 + 1 < lastRowArmorPoints) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.layerFull(), startX, posY, 9, 9);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerFull(), startX, posY, 9, 9);
             } else if (currentArmorPoint * 2 + 1 == lastRowArmorPoints) {
                 if (value > 20) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.mixed(), startX, posY, 9, 9);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.mixed(), startX, posY, 9, 9);
                 } else {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.layerHalf(), startX, posY, 9, 9);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.layerHalf(), startX, posY, 9, 9);
                 }
             } else if (currentArmorPoint * 2 + 1 < value) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.full(), startX, posY, 9, 9);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.full(), startX, posY, 9, 9);
             } else if (currentArmorPoint * 2 + 1 == value) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.half(), startX, posY, 9, 9);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.half(), startX, posY, 9, 9);
             } else if (!skipEmpty && currentArmorPoint * 2 + 1 > value) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, armorType.empty(), startX, posY, 9, 9);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, armorType.empty(), startX, posY, 9, 9);
             }
         }
     }

@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = OverflowingBars.MOD_ID, dist = Dist.CLIENT)
@@ -23,7 +23,7 @@ public class OverflowingBarsNeoForgeClient {
         if (ModLoaderEnvironment.INSTANCE.isModLoaded("appleskin")) {
             // just disable this, it's not too useful anyway and would be annoying to get to work properly with the stacked rendering
             Identifier identifier = Identifier.parse("appleskin:health_restored");
-            NeoForge.EVENT_BUS.addListener((final RenderGuiLayerEvent.Pre evt) -> {
+            NeoForge.EVENT_BUS.addListener((final RenderHudLayerEvent.Pre evt) -> {
                 if (evt.getName().equals(identifier)) {
                     evt.setCanceled(true);
                 }
