@@ -15,13 +15,27 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 
 public class RowCountRenderer {
-    private static final Identifier TINY_NUMBERS_LOCATION = OverflowingBars.id("textures/font/tiny_numbers.png");
+    private static final int TINY_NUMBER_WIDTH = 3;
+    private static final int TINY_NUMBER_HEIGHT = 5;
+    private static final Identifier[] TINY_NUMBER_SPRITES = {
+            OverflowingBars.id("hud/row_count/zero"),
+            OverflowingBars.id("hud/row_count/one"),
+            OverflowingBars.id("hud/row_count/two"),
+            OverflowingBars.id("hud/row_count/three"),
+            OverflowingBars.id("hud/row_count/four"),
+            OverflowingBars.id("hud/row_count/five"),
+            OverflowingBars.id("hud/row_count/six"),
+            OverflowingBars.id("hud/row_count/seven"),
+            OverflowingBars.id("hud/row_count/eight"),
+            OverflowingBars.id("hud/row_count/nine")
+    };
+    private static final Identifier TINY_NUMBER_CROSS_SPRITE = OverflowingBars.id("hud/row_count/cross");
 
-    public static void drawBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left) {
-        drawBarRowCount(graphics, posX, posY, barValue, left, 20);
+    public static void blitBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left) {
+        blitBarRowCount(graphics, posX, posY, barValue, left, 20);
     }
 
-    public static void drawBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left, int maxRowCount) {
+    public static void blitBarRowCount(GuiGraphicsExtractor graphics, int posX, int posY, int barValue, boolean left, int maxRowCount) {
         if (barValue <= 0 || maxRowCount <= 0) {
             return;
         }
@@ -65,11 +79,15 @@ public class RowCountRenderer {
                 posX += 4 * numberDigits.length;
             }
 
-            for (int i = 0; i < numberDigits.length; i++) {
-                drawBorderedSprite(graphics, 3, 5, posX - 4 * i, posY + 2, 5 * numberDigits[i], 0, textColor);
+            for (int index = 0; index < numberDigits.length; index++) {
+                blitBorderedSprite(graphics,
+                        posX - 4 * index,
+                        posY + 2,
+                        TINY_NUMBER_SPRITES[numberDigits[index]],
+                        textColor);
             }
 
-            drawBorderedSprite(graphics, 3, 5, posX + 4, posY + 2, 0, 7, textColor);
+            blitBorderedSprite(graphics, posX + 4, posY + 2, TINY_NUMBER_CROSS_SPRITE, textColor);
         }
     }
 
@@ -77,72 +95,46 @@ public class RowCountRenderer {
         // The result is in reverse order.
         int digitCount = numberValue == 0 ? 1 : (int) Math.log10(numberValue) + 1;
         int[] numberDigits = new int[digitCount];
-        for (int i = 0; i < digitCount; i++) {
-            numberDigits[i] = numberValue % 10;
+        for (int index = 0; index < digitCount; index++) {
+            numberDigits[index] = numberValue % 10;
             numberValue /= 10;
         }
 
         return numberDigits;
     }
 
-    private static void drawBorderedSprite(GuiGraphicsExtractor graphics, int width, int height, int posX, int posY, int textureX, int textureY, int textColor) {
+    private static void blitBorderedSprite(GuiGraphicsExtractor graphics, int posX, int posY, Identifier sprite, int textColor) {
         // drop shadow on all sides
         int backgroundColor = ARGB.opaque(0);
-        graphics.blit(GuiPipeline.TEXTURED,
-                TINY_NUMBERS_LOCATION,
+        graphics.blitSprite(GuiPipeline.TEXTURED,
+                sprite,
                 posX - 1,
                 posY,
-                textureX,
-                textureY,
-                width,
-                height,
-                256,
-                256,
+                TINY_NUMBER_WIDTH,
+                TINY_NUMBER_HEIGHT,
                 backgroundColor);
-        graphics.blit(GuiPipeline.TEXTURED,
-                TINY_NUMBERS_LOCATION,
+        graphics.blitSprite(GuiPipeline.TEXTURED,
+                sprite,
                 posX + 1,
                 posY,
-                textureX,
-                textureY,
-                width,
-                height,
-                256,
-                256,
+                TINY_NUMBER_WIDTH,
+                TINY_NUMBER_HEIGHT,
                 backgroundColor);
-        graphics.blit(GuiPipeline.TEXTURED,
-                TINY_NUMBERS_LOCATION,
+        graphics.blitSprite(GuiPipeline.TEXTURED,
+                sprite,
                 posX,
                 posY - 1,
-                textureX,
-                textureY,
-                width,
-                height,
-                256,
-                256,
+                TINY_NUMBER_WIDTH,
+                TINY_NUMBER_HEIGHT,
                 backgroundColor);
-        graphics.blit(GuiPipeline.TEXTURED,
-                TINY_NUMBERS_LOCATION,
+        graphics.blitSprite(GuiPipeline.TEXTURED,
+                sprite,
                 posX,
                 posY + 1,
-                textureX,
-                textureY,
-                width,
-                height,
-                256,
-                256,
+                TINY_NUMBER_WIDTH,
+                TINY_NUMBER_HEIGHT,
                 backgroundColor);
         // actual number
-        graphics.blit(GuiPipeline.TEXTURED,
-                TINY_NUMBERS_LOCATION,
-                posX,
-                posY,
-                textureX,
-                textureY,
-                width,
-                height,
-                256,
-                256,
-                textColor);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, posX, posY, TINY_NUMBER_WIDTH, TINY_NUMBER_HEIGHT, textColor);
     }
 }

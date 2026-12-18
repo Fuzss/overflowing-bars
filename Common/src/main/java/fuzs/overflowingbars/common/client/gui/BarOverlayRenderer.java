@@ -12,9 +12,9 @@ public class BarOverlayRenderer {
         HealthBarRenderer.INSTANCE.renderPlayerHealth(graphics, posX, posY, player);
         if (rowCount) {
             int allHearts = Mth.ceil(player.getHealth());
-            RowCountRenderer.drawBarRowCount(graphics, posX - 2, posY, allHearts, true);
+            RowCountRenderer.blitBarRowCount(graphics, posX - 2, posY, allHearts, true);
             int maxAbsorption = (20 - Mth.ceil(Math.min(20, allHearts) / 2.0F)) * 2;
-            RowCountRenderer.drawBarRowCount(graphics,
+            RowCountRenderer.blitBarRowCount(graphics,
                     posX - 2,
                     posY - 10,
                     Mth.ceil(player.getAbsorptionAmount()),
@@ -28,7 +28,7 @@ public class BarOverlayRenderer {
         int posY = graphics.guiHeight() - leftHeight;
         ArmorBarRenderer.renderArmorBar(graphics, posX, posY, player);
         if (rowCount) {
-            RowCountRenderer.drawBarRowCount(graphics, posX - 2, posY, player.getArmorValue(), true);
+            RowCountRenderer.blitBarRowCount(graphics, posX - 2, posY, player.getArmorValue(), true);
         }
     }
 
@@ -38,7 +38,7 @@ public class BarOverlayRenderer {
         ArmorBarRenderer.renderToughnessBar(graphics, posX, posY, player, leftSide, matchVanilla);
         if (rowCount && !matchVanilla) {
             int toughnessValue = Mth.floor(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
-            RowCountRenderer.drawBarRowCount(graphics, posX - 2, posY, toughnessValue, leftSide);
+            RowCountRenderer.blitBarRowCount(graphics, posX - 2, posY, toughnessValue, leftSide);
         }
     }
 }
